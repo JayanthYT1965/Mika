@@ -70,10 +70,10 @@ object MikaRadius {
     /** 小卡片、图片、芯片。 */
     val Chip = 12.dp
     val Button = 14.dp
-    val Card = 16.dp
-    val Bubble = 20.dp
+    val Card = 24.dp
+    val Bubble = 24.dp
     /** 聊天里用户、回答气泡的圆角。 */
-    val ChatBubble = 16.dp
+    val ChatBubble = 20.dp
     /** 大卡片、对话框、底部弹窗。 */
     val Sheet = 24.dp
 }

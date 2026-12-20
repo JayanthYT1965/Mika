@@ -51,18 +51,45 @@ class AndroidSystemTtsEngine(
 
     override fun init(onInit: (status: Int) -> Unit) {
         val engine = enginePackage?.takeIf { it.isNotBlank() }
+        val tuneAndNotify: (Int) -> Unit = { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                runCatching { applyNoraVoiceTuning() }
+            }
+            onInit(status)
+        }
         if (engine == null) {
-            tts = TextToSpeech(context) { status -> onInit(status) }
+            tts = TextToSpeech(context) { status -> tuneAndNotify(status) }
             return
         }
         tts = TextToSpeech(context, { status ->
             if (status == TextToSpeech.SUCCESS) {
-                onInit(status)
+                tuneAndNotify(status)
             } else {
                 runCatching { tts?.shutdown() }
-                tts = TextToSpeech(context) { fallback -> onInit(fallback) }
+                tts = TextToSpeech(context) { fallback -> tuneAndNotify(fallback) }
             }
         }, engine)
+    }
+
+    /** NORA default smooth English neural/natural voice tuning (rate 0.95f, pitch 1.05f). */
+    private fun applyNoraVoiceTuning() {
+        val t = tts ?: return
+        t.setSpeechRate(0.95f)
+        t.setPitch(1.05f)
+        val bestVoice = t.voices
+            ?.filter { !it.notInstalled() && (it.locale.language == "en" || it.locale.language == Locale.getDefault().language) }
+            ?.sortedByDescending { v ->
+                val n = v.name.lowercase(Locale.ROOT)
+                var score = v.quality
+                if (n.contains("neural") || n.contains("wavenet") || n.contains("natural") || n.contains("network")) score += 500
+                if (v.locale.country.equals("IN", ignoreCase = true)) score += 100
+                if (!v.isNetworkConnectionRequired) score += 20
+                score
+            }
+            ?.firstOrNull()
+        if (bestVoice != null) {
+            t.voice = bestVoice
+        }
     }
 
     override fun setLanguage(locale: Locale): Int = tts?.setLanguage(locale) ?: TextToSpeech.ERROR

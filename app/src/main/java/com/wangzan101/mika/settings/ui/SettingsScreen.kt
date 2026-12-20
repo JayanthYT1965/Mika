@@ -681,10 +681,19 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
+            val resetContext = androidx.compose.ui.platform.LocalContext.current
             onOpenBackup?.let {
                 ListRow(MikaIcons.Data, stringResource(R.string.backup_title), first = true, onClick = it) { RowChevron() }
             }
             ListRow(MikaIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
+            ListRow(MikaIcons.Trash, "Reset NORA Profile", first = false, onClick = {
+                com.wangzan101.mika.settings.NoraProfileStore.clearAll(resetContext)
+                android.widget.Toast.makeText(
+                    resetContext,
+                    "NORA profile cleared — restart app to run onboarding again.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }) { RowChevron() }
         }
 
         // 关于不是设置(看版本、检查更新),单独一张卡放在最后

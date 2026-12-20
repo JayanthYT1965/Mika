@@ -207,6 +207,19 @@ class MainActivity : ComponentActivity() {
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
             MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
+                // True blank universal NORA onboarding before entering chat/agent
+                var noraProfile by remember {
+                    mutableStateOf(com.wangzan101.mika.settings.NoraProfileStore.load(this@MainActivity))
+                }
+                if (!noraProfile.onboarded) {
+                    com.wangzan101.mika.ui.components.NoraOnboardingScreen(
+                        onComplete = { saved ->
+                            com.wangzan101.mika.settings.NoraProfileStore.save(this@MainActivity, saved)
+                            noraProfile = saved
+                        }
+                    )
+                    return@MikaTheme
+                }
                 // 在输入框外面点一下或拖动就收起键盘,全 App 统一
                 KeyboardDismissArea(Modifier.fillMaxSize()) {
                     MikaRoot(
